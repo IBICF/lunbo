@@ -4,7 +4,7 @@
 }
 
 @mixin setBackgroundColor($r, $g, $b, $opacity) {
-    background-color: rgba($r, $g, $r, $opacity);
+    background-color: rgba($r, $g, $b, $opacity);
 }
 
 .relative {
@@ -32,6 +32,7 @@ ul {
     list-style: none;
 }
 
+.slider,
 #banner {
     @extend .relative;
     overflow: hidden;
@@ -83,7 +84,8 @@ ul {
             color: white;
             cursor: pointer;
         }
-        li.active {
+        li.active,
+        li.slider-active {
             background: orange;
         }
     }

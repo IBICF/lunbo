@@ -5,12 +5,18 @@
         }
 
         this.oDiv = opt.oDiv;
-        // 指定轮播图所占位置的大小
+        if (!this.oDiv) {
+            throw new Error('请输入父节点 oDiv');
+        }
+
         this.oDiv.style.height = opt.height || '450px';
         this.oDiv.style.width = opt.width || '100%';
+        if (this.oDiv.classList) {
+            this.oDiv.classList.add('slider');
+        }
 
-        this.imgs = opt.imgs;
-        this.hrefs = opt.hrefs;
+        this.imgs = opt.imgs || [];
+        this.hrefs = opt.hrefs || [];
 
         this.ulName = 'slider-ul';
         this.liName = 'slider-li';
@@ -23,6 +29,9 @@
         this.time = opt.time || 2000;
         this.len = this.imgs.length;
 
+        this.slideEls = null;
+        this.navEls = null;
+
         this.init();
     }
 
@@ -31,9 +40,11 @@
         this.oDiv.onmouseout = this.autoPlay.bind(this);
 
         this.createUl();
-        this.createButton();
-        this.createNav();
-        this.autoPlay();
+        if (this.len > 1) {
+            this.createButton();
+            this.createNav();
+            this.autoPlay();
+        }
     }
 
     Slider.prototype.createUl = function() {
@@ -45,14 +56,17 @@
             oLi.className = this.liName;
 
             var oA = document.createElement('a');
-            oA.hrefs = this.hrefs[i];
+            oA.href = this.hrefs[i] || '#';
             oA.style.backgroundImage = 'url(' + this.imgs[i] + ')';
 
-            oLi.appendChild(oA)
+            oLi.appendChild(oA);
             oUl.appendChild(oLi);
         }
-        oUl.children[0].style.opacity = 1;
-        this.oDiv.append(oUl);
+        if (oUl.children[0]) {
+            oUl.children[0].style.opacity = 1;
+        }
+        this.oDiv.appendChild(oUl);
+        this.slideEls = oUl.children;
     }
 
     Slider.prototype.createButton = function() {
@@ -77,63 +91,90 @@
 
         for (var i = 0; i < this.len; i++) {
             var oLi = document.createElement('li');
-            oLi.innerHTML = i;
+            oLi.innerHTML = i + 1;
             oUl.appendChild(oLi);
         }
 
-        oUl.children[0].classList.add(this.navActive);
+        if (oUl.children[0]) {
+            oUl.children[0].classList.add(this.navActive);
+        }
         this.oDiv.appendChild(oUl);
 
-        var oLi = document.querySelectorAll(this.navName + ' li');
-        var len = oLi.length;
-        var that = this;
-
-        for (var i = 0; i < len; i++) {
-            oLi.index = i;
-            oLi.onmouseover = function() {
-                that.changeSlider(0);
-                that.curIndex = this.index;
-                that.changeSlider(1);
-                that.changeNav();
-            }
+        this.navEls = oUl.children;
+        for (var j = 0; j < this.navEls.length; j++) {
+            this.bindNavItem(this.navEls[j], j);
         }
+    }
+
+    Slider.prototype.bindNavItem = function(el, index) {
+        var that = this;
+        el.onmouseover = function() {
+            that.switchTo(index);
+        };
     }
 
     Slider.prototype.autoPlay = function() {
-        this.auto_time = setInterval(this.nextSlider.bind(this), 2000);
+        this.stopPlay();
+        this.auto_time = setInterval(this.nextSlider.bind(this), this.time);
     }
 
     Slider.prototype.stopPlay = function() {
-        clearInterval(this.auto_time);
+        if (this.auto_time) {
+            clearInterval(this.auto_time);
+            this.auto_time = null;
+        }
     }
 
     Slider.prototype.preSlider = function() {
-        this.changeSlider(0);
-        --this.curIndex;
-        if (this.curIndex < 0) {
-            this.curIndex = this.len - 1;
-        }
-        this.changeSlider(1);
-        this.changeNav();
+        this.switchTo(this.curIndex - 1);
     }
 
     Slider.prototype.nextSlider = function() {
-        this.changeSlider(0);
-        ++this.curIndex;
-        if (this.curIndex > this.len - 1) {
-            this.curIndex = 0;
+        this.switchTo(this.curIndex + 1);
+    }
+
+    Slider.prototype.switchTo = function(nextIndex) {
+        if (!this.slideEls || this.len === 0) {
+            return;
         }
-        this.changeSlider(1);
+
+        var targetIndex = nextIndex;
+        if (targetIndex < 0) {
+            targetIndex = this.len - 1;
+        } else if (targetIndex > this.len - 1) {
+            targetIndex = 0;
+        }
+
+        if (targetIndex === this.curIndex) {
+            return;
+        }
+
+        this.setSlideOpacity(this.curIndex, 0);
+        this.curIndex = targetIndex;
+        this.setSlideOpacity(this.curIndex, 1);
         this.changeNav();
     }
 
+    Slider.prototype.setSlideOpacity = function(index, opacity) {
+        if (this.slideEls && this.slideEls[index]) {
+            this.slideEls[index].style.opacity = opacity;
+        }
+    }
+
     Slider.prototype.changeSlider = function(opacity) {
-        this.oDiv.querySelectorAll('.slider-ul .slider-li')[this.curIndex].style.opacity = opacity;
+        this.setSlideOpacity(this.curIndex, opacity);
     }
 
     Slider.prototype.changeNav = function() {
-        this.oDiv.querySelector('.slider-nav li.slider-active').classList.remove('' + this.navActive);
-        this.oDiv.querySelectorAll('.slider-nav li')[this.curIndex].classList.add('' + this.navActive);
+        if (!this.navEls || !this.navEls[this.curIndex]) {
+            return;
+        }
+
+        var activeEl = this.oDiv.querySelector('.' + this.navName + ' li.' + this.navActive);
+        if (activeEl) {
+            activeEl.classList.remove(this.navActive);
+        }
+        this.navEls[this.curIndex].classList.add(this.navActive);
     }
 
     window.Slider = Slider;

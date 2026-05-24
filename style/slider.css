@@ -1,7 +1,7 @@
-.relative, #banner {
+.relative, .slider, #banner {
   position: relative; }
 
-.absolute, #banner .slider-ul, #banner .slider-ul .slider-li, #banner .slider-btn, #banner .slider-nav {
+.absolute, .slider .slider-ul, .slider .slider-ul .slider-li, .slider .slider-btn, .slider .slider-nav, #banner .slider-ul, #banner .slider-ul .slider-li, #banner .slider-btn, #banner .slider-nav {
   position: absolute; }
 
 .clearfix:after {
@@ -18,27 +18,27 @@
 ul {
   list-style: none; }
 
-#banner {
+.slider, #banner {
   overflow: hidden; }
-  #banner .slider-ul {
+  .slider .slider-ul, #banner .slider-ul {
     width: 100%;
     height: 100%; }
-    #banner .slider-ul .slider-li {
+    .slider .slider-ul .slider-li, #banner .slider-ul .slider-li {
       width: 100%;
       height: 100%;
       opacity: 0;
       transition: 1s; }
-      #banner .slider-ul .slider-li a {
+      .slider .slider-ul .slider-li a, #banner .slider-ul .slider-li a {
         width: 100%;
         height: 100%;
         display: block;
         background-size: cover;
         background-position: center; }
-  #banner .slider-btn:first-of-type {
+  .slider .slider-btn:first-of-type, #banner .slider-btn:first-of-type {
     left: 20%; }
-  #banner .slider-btn:last-of-type {
+  .slider .slider-btn:last-of-type, #banner .slider-btn:last-of-type {
     right: 20%; }
-  #banner .slider-btn {
+  .slider .slider-btn, #banner .slider-btn {
     width: 40px;
     height: 100px;
     background-color: rgba(0, 0, 0, 0.3);
@@ -48,10 +48,10 @@ ul {
     line-height: 100px;
     text-align: center;
     cursor: pointer; }
-  #banner .slider-nav {
+  .slider .slider-nav, #banner .slider-nav {
     bottom: 12%;
     left: 40%; }
-    #banner .slider-nav li {
+    .slider .slider-nav li, #banner .slider-nav li {
       width: 25px;
       height: 25px;
       line-height: 25px;
@@ -62,7 +62,7 @@ ul {
       background-color: green;
       color: white;
       cursor: pointer; }
-    #banner .slider-nav li.active {
+    .slider .slider-nav li.active, .slider .slider-nav li.slider-active, #banner .slider-nav li.active, #banner .slider-nav li.slider-active {
       background: orange; }
 
 /*# sourceMappingURL=slider.css.map */
